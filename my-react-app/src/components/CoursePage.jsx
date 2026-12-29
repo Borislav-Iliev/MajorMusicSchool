@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom'
 import { FaPhoneAlt } from 'react-icons/fa'
 import Navbar from './Navbar'
-import Seo from './Seo'
+import Seo, { SITE_URL } from './Seo'
 import Footer from './Footer'
 import PriceCard from './PriceCard'
+import Faq from './Faq'
+import { courseFaq } from '../data/faq'
 import prices from '../data/prices.json'
 
 const PHONE = '+359893641786'
@@ -33,10 +35,29 @@ function CoursePage({ name, seoDescription, intro, instrument, skillsTitle, skil
       />
       <script type="application/ld+json">{JSON.stringify({
         '@context': 'https://schema.org',
-        '@type': 'Course',
-        name,
-        description: `Индивидуални ${name.toLowerCase()} в Пловдив.`,
-        provider: { '@type': 'Organization', name: 'Major Music School', sameAs: 'https://majormusicschool.com' },
+        '@graph': [
+          {
+            '@type': 'Course',
+            name,
+            description: seoDescription,
+            inLanguage: 'bg',
+            provider: { '@type': 'MusicSchool', '@id': `${SITE_URL}/#school`, name: 'Major Music School', url: SITE_URL },
+            offers: { '@type': 'Offer', category: 'Paid', price: packages[0].lessonPrice, priceCurrency: 'EUR' },
+            hasCourseInstance: {
+              '@type': 'CourseInstance',
+              courseMode: 'Onsite',
+              location: 'ул. Захари Стоянов №69, Пловдив',
+              instructor: { '@type': 'Person', name: teacher.name },
+            },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Major Music School', item: SITE_URL },
+              { '@type': 'ListItem', position: 2, name },
+            ],
+          },
+        ],
       })}</script>
 
       <Navbar />
@@ -119,6 +140,8 @@ function CoursePage({ name, seoDescription, intro, instrument, skillsTitle, skil
           </Link>
         </div>
       </section>
+
+      <Faq items={courseFaq(name, teacher.name)} className="pb-16 md:pb-24" />
 
       {/* Call to action */}
       <section className="px-4 pb-14 md:px-16 md:pb-24">

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 const CLOSE_MS = 320
+const noUpdates = () => () => {}
 
 /** The three bars that fold into a cross. */
 function Bars({ cross }) {
@@ -26,6 +27,8 @@ export default function MobileMenu({ items, className = 'md:hidden' }) {
   const timerRef = useRef(0)
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  // false in the prebuilt HTML, where there is no document.body to put the panel in
+  const inBrowser = useSyncExternalStore(noUpdates, () => true, () => false)
 
   const show = () => {
     const { top, left } = triggerRef.current.getBoundingClientRect()
@@ -88,7 +91,7 @@ export default function MobileMenu({ items, className = 'md:hidden' }) {
         <Bars cross={false} />
       </button>
 
-      {createPortal(
+      {inBrowser && createPortal(
         <div className={className} role="dialog" aria-modal="true" aria-label="Меню" inert={!open}>
           <div onClick={hide} aria-hidden="true"
             className={`fixed inset-0 z-40 bg-[#120002]/60 transition-opacity motion-reduce:transition-none ${open ? 'opacity-100 duration-500' : 'pointer-events-none opacity-0 duration-300'}`} />

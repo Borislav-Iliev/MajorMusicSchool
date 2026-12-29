@@ -5,6 +5,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { FaGuitar, FaMicrophone, FaMusic, FaArrowLeft, FaArrowRight, FaPhoneAlt } from 'react-icons/fa'
 import { GiViolin, GiGrandPiano, GiSaxophone, GiHarp, GiTrumpet } from 'react-icons/gi'
 import Seo from './components/Seo'
+import Faq from './components/Faq'
+import { generalFaq } from './data/faq'
 import MobileMenu from './components/MobileMenu'
 import Footer from './components/Footer'
 import './App.css'
@@ -24,7 +26,7 @@ const phylosophyImg = `${CLOUDINARY}/w_1000/v1788891550/IMG_3172.jpg`
 const foundersHeroImg = `${CLOUDINARY}/w_1600/v1788891554/MEET_THE_FOUNDERS.jpg`
 const heroSectionImg = `${CLOUDINARY}/w_1000/v1788892537/%D0%A3%D0%A0%D0%9E%D0%A6%D0%98.jpg`
 
-const PHONE = '+359893641786'
+const PHONE = '+359893632193'
 
 const links = [
   { label: 'За нас', href: '/about-us' },
@@ -447,6 +449,8 @@ function App() {
         </div>
       </section>
 
+      <Faq items={generalFaq} className="pb-16 md:pb-24" />
+
       {/* Final call to action */}
       <section className="px-4 pb-14 md:px-16 md:pb-24">
         <div className="mx-auto max-w-6xl rounded-2xl bg-[#ffdfc0]/55 px-5 py-12 text-center md:py-16">
@@ -456,7 +460,7 @@ function App() {
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link to="/contacts" className={btnDark}>Запиши пробен урок</Link>
-            <a href={`tel:${PHONE}`} className={btnOutline}><FaPhoneAlt aria-hidden="true" /> 0893 641 786</a>
+            <a href={`tel:${PHONE}`} className={btnOutline}><FaPhoneAlt aria-hidden="true" /> 0893 632 193</a>
           </div>
         </div>
       </section>
