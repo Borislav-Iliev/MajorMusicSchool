@@ -2,16 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { FaPlay, FaStop } from 'react-icons/fa'
 import { playTrumpet } from '../data/trumpetNote'
 
-// Written notes with their real valve fingerings. A B♭ trumpet sounds a tone lower than written.
+// Real valve fingerings. Each note sounds as it is named (as on a piano); a real B♭ trumpet, a
+// transposing instrument, would sound a tone lower, which visitors hear as „out of tune“.
 const NOTES = [
-  { id: 'c4', name: 'До', freq: 233.08, valves: [] },
-  { id: 'd4', name: 'Ре', freq: 261.63, valves: [1, 3] },
-  { id: 'e4', name: 'Ми', freq: 293.66, valves: [1, 2] },
-  { id: 'f4', name: 'Фа', freq: 311.13, valves: [1] },
-  { id: 'g4', name: 'Сол', freq: 349.23, valves: [] },
-  { id: 'a4', name: 'Ла', freq: 392.0, valves: [1, 2] },
-  { id: 'b4', name: 'Си', freq: 440.0, valves: [2] },
-  { id: 'c5', name: 'До²', freq: 466.16, valves: [] },
+  { id: 'c4', name: 'До', freq: 261.63, valves: [] },
+  { id: 'd4', name: 'Ре', freq: 293.66, valves: [1, 3] },
+  { id: 'e4', name: 'Ми', freq: 329.63, valves: [1, 2] },
+  { id: 'f4', name: 'Фа', freq: 349.23, valves: [1] },
+  { id: 'g4', name: 'Сол', freq: 392.0, valves: [] },
+  { id: 'a4', name: 'Ла', freq: 440.0, valves: [1, 2] },
+  { id: 'b4', name: 'Си', freq: 493.88, valves: [2] },
+  { id: 'c5', name: 'До²', freq: 523.25, valves: [] },
 ]
 
 // A short fanfare: [note, start in beats, length in beats]

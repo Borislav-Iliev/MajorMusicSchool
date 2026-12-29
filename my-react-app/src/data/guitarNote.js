@@ -1,25 +1,36 @@
-// A synthesised steel-string acoustic guitar. No audio files needed.
+// A synthesised nylon-string classical guitar. No audio files needed.
 // The string is Karplus–Strong (a pluck looping through a delay line); the wooden body is a few resonances.
 
-const DAMPING = 0.22 // share of the older sample in the loop: lower keeps the string bright for longer
+const DAMPING = 0.26 // share of the older sample in the loop: lower keeps the string bright for longer
 
 function stringSamples(sampleRate, freq) {
-  const ring = Math.max(3, 5.5 - freq / 130) // seconds: low strings ring longer
+  const ring = Math.max(2.2, 4.2 - freq / 130) // seconds: low strings ring longer
   const data = new Float32Array(Math.floor(sampleRate * ring))
   const period = Math.floor(sampleRate / freq - DAMPING)
 
-  // The pick: bright noise, with the overtones removed that a pluck near the bridge does not excite
-  const burst = new Float32Array(period + 1)
-  let smooth = 0
-  for (let i = 0; i < burst.length; i++) {
-    smooth = 0.35 * smooth + 0.65 * (Math.random() * 2 - 1)
-    burst[i] = smooth
+  // A fingertip near the soundhole: the string is pulled into a soft-cornered triangle and let go,
+  // with only a trace of the noise of skin and nail
+  const pluckAt = Math.round(period * 0.22)
+  let shape = new Float32Array(period + 1)
+  for (let i = 0; i <= period; i++) shape[i] = i < pluckAt ? i / pluckAt : (period - i) / (period - pluckAt)
+  const soften = Math.max(1, Math.round(period * 0.012)) // the width of the fingertip
+  for (let pass = 0; pass < 2; pass++) {
+    const from = shape
+    shape = from.map((_, i) => {
+      let sum = 0
+      for (let j = -soften; j <= soften; j++) sum += from[(i + j + from.length) % from.length]
+      return sum / (2 * soften + 1)
+    })
   }
-  const pickAt = Math.round(period * 0.16)
+  let smooth = 0
+  for (let i = 0; i <= period; i++) {
+    smooth = 0.45 * smooth + 0.55 * (Math.random() * 2 - 1)
+    // taking the slope of the shape gives the overtones a plucked string sends into the bridge
+    data[i] = (shape[(i + 1) % shape.length] - shape[i]) * period * 0.5 + smooth * 0.7
+  }
   let mean = 0
   let peak = 0
   for (let i = 0; i <= period; i++) {
-    data[i] = burst[i] - burst[(i + burst.length - pickAt) % burst.length]
     mean += data[i] / (period + 1)
   }
   for (let i = 0; i <= period; i++) peak = Math.max(peak, Math.abs((data[i] -= mean)))
@@ -39,12 +50,12 @@ function stringSamples(sampleRate, freq) {
 /** The body of the guitar. Make one per audio context and send every string into it. */
 export function createGuitarBody(ctx) {
   const stages = [
-    ['highpass', 70, 0.7, 0],
-    ['peaking', 105, 3, 7], // the air inside the body
-    ['peaking', 210, 2.5, 5], // the wooden top
-    ['peaking', 650, 1, -4], // takes out the boxy, electronic middle
-    ['highshelf', 3000, 0.7, 4], // the sparkle of steel strings
-    ['lowpass', 7500, 0.7, 0],
+    ['highpass', 65, 0.7, 0],
+    ['peaking', 100, 2.5, 4], // the air inside the body
+    ['peaking', 200, 2, 3], // the wooden top
+    ['peaking', 420, 1.5, 2], // warmth
+    ['highshelf', 2800, 0.7, -3], // nylon has little sparkle
+    ['lowpass', 5500, 0.7, 0],
   ].map(([type, frequency, q, gain]) => {
     const filter = ctx.createBiquadFilter()
     filter.type = type
@@ -71,7 +82,7 @@ export function pluckString(ctx, body, freq, at) {
   source.buffer = ctx.createBuffer(1, data.length, ctx.sampleRate)
   source.buffer.copyToChannel(data, 0)
   source.playbackRate.value = rate
-  gain.gain.value = 0.55 * (0.85 + Math.random() * 0.3) // no two plucks are equally hard
+  gain.gain.value = 0.26 * (0.85 + Math.random() * 0.3) // no two plucks are equally hard
   source.connect(gain).connect(body)
   source.start(at)
   return source

@@ -18,7 +18,7 @@ export function blowSax(ctx, freq) {
   const depth = ctx.createGain()
   vibrato.frequency.value = 5
   depth.gain.setValueAtTime(0, t0 + 0.35)
-  depth.gain.linearRampToValueAtTime(freq * 0.007, t0 + 0.9)
+  depth.gain.linearRampToValueAtTime(freq * 0.0035, t0 + 0.9)
   vibrato.connect(depth).connect(osc.frequency)
 
   // The brass tube: a nasal resonance, and a tone that opens up as the breath builds

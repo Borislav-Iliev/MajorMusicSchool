@@ -2,15 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { blowSax } from '../data/saxNote'
 
 // Written notes and the pearl keys closed for each (1–3 left hand, 4–6 right hand).
-// `freq` is what an alto saxophone actually sounds, a sixth below the written note.
+// Each note sounds as it is named (as on a piano). A real alto saxophone, a transposing instrument,
+// would sound lower than these written names, which visitors hear as „out of tune“.
 const NOTES = [
-  { name: 'Ре', freq: 174.61, closed: [1, 2, 3, 4, 5, 6] },
-  { name: 'Ми', freq: 196.0, closed: [1, 2, 3, 4, 5] },
-  { name: 'Фа', freq: 207.65, closed: [1, 2, 3, 4] },
-  { name: 'Сол', freq: 233.08, closed: [1, 2, 3] },
-  { name: 'Ла', freq: 261.63, closed: [1, 2] },
-  { name: 'Си', freq: 293.66, closed: [1] },
-  { name: 'До', freq: 311.13, closed: [2] },
+  { name: 'Ре', freq: 293.66, closed: [1, 2, 3, 4, 5, 6] },
+  { name: 'Ми', freq: 329.63, closed: [1, 2, 3, 4, 5] },
+  { name: 'Фа', freq: 349.23, closed: [1, 2, 3, 4] },
+  { name: 'Сол', freq: 392.0, closed: [1, 2, 3] },
+  { name: 'Ла', freq: 440.0, closed: [1, 2] },
+  { name: 'Си', freq: 493.88, closed: [1] },
+  { name: 'До', freq: 523.25, closed: [2] },
 ]
 const KEYS = [
   { n: 1, y: 40 }, { n: 2, y: 96 }, { n: 3, y: 152 },

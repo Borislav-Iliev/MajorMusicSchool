@@ -339,7 +339,7 @@ function App() {
         <div className="relative z-10 -mt-8 px-6 pb-8 md:px-16 md:pb-12 side:mt-0 side:flex side:flex-1 side:items-center side:pb-0 short:pb-5">
           <div className="max-w-xl side:max-w-[48%] side:xl:max-w-[38rem] short:max-w-[56%]">
             <h1 className="hero-rise m-0 font-display text-[clamp(2rem,9.4vw,3.75rem)] font-medium leading-[1.08] text-balance text-[#ffdfc0] side:text-[clamp(1.75rem,min(9.5vw-3.2rem,11vh),5.25rem)] side:leading-[1.05] side:text-wrap">
-              Научи се да свириш и да пееш в Пловдив
+              Мястото, където талантът намира посока
             </h1>
             <p className="hero-rise mt-4 mb-6 max-w-md text-[15px] font-light leading-[1.6] text-[#ffdfc0]/85 md:mt-6 md:mb-9 md:text-[17px] md:leading-[1.7] short:mt-3 short:mb-4 short:text-[14px] short:leading-[1.5]" style={{ animationDelay: '120ms' }}>
               Индивидуални уроци за деца и възрастни при преподаватели с музикално образование и сценичен опит.

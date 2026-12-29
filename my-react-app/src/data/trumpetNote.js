@@ -24,7 +24,7 @@ export function playTrumpet(ctx, freq, at = ctx.currentTime, length = 0.6, out =
   const depth = ctx.createGain()
   vibrato.frequency.value = 5.5
   depth.gain.setValueAtTime(0, at + 0.3)
-  depth.gain.linearRampToValueAtTime(freq * 0.006, at + 0.7)
+  depth.gain.linearRampToValueAtTime(freq * 0.0035, at + 0.7)
   vibrato.connect(depth)
 
   const osc = ctx.createOscillator()

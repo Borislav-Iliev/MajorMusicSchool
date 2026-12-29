@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { FaPlay, FaStop } from 'react-icons/fa'
+import { tapanHit } from '../data/tapanHit'
 
 // Bulgarian uneven metres, counted in eighths: 2 is a short step, 3 a long one
 const DANCES = [
@@ -47,34 +48,6 @@ function Embroidery({ groups, active }) {
   )
 }
 
-// A тъпан: the deep beater on the strong beats, the thin stick on the rest
-function hit(ctx, out, at, deep, level) {
-  const gain = ctx.createGain()
-  gain.gain.setValueAtTime(level, at)
-  gain.gain.exponentialRampToValueAtTime(0.001, at + (deep ? 0.35 : 0.06))
-  gain.connect(out)
-  if (deep) {
-    const osc = ctx.createOscillator()
-    osc.frequency.setValueAtTime(150, at)
-    osc.frequency.exponentialRampToValueAtTime(62, at + 0.12)
-    osc.connect(gain)
-    osc.start(at)
-    osc.stop(at + 0.36)
-    return
-  }
-  const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.06), ctx.sampleRate)
-  const data = buffer.getChannelData(0)
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-  const noise = ctx.createBufferSource()
-  const band = ctx.createBiquadFilter()
-  noise.buffer = buffer
-  band.type = 'bandpass'
-  band.frequency.value = 2400
-  band.Q.value = 1.2
-  noise.connect(band).connect(gain)
-  noise.start(at)
-}
-
 export default function FolkRhythm() {
   const [dance, setDance] = useState(DANCES[1])
   const [playing, setPlaying] = useState(false)
@@ -116,8 +89,8 @@ export default function FolkRhythm() {
         next.groups.forEach((g, i) => {
           const at = t + starts[i] * next.eighth
           const deep = i === 0 || g === 3
-          hit(ctx, out, at, deep, deep ? 0.55 : 0.3)
-          for (let e = 1; e < g; e++) hit(ctx, out, at + e * next.eighth, false, 0.09)
+          tapanHit(ctx, out, at, deep, deep ? 0.55 : 0.3)
+          for (let e = 1; e < g; e++) tapanHit(ctx, out, at + e * next.eighth, false, 0.09)
         })
         scheduled++
       }
