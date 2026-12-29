@@ -131,3 +131,216 @@ html {
     scroll-behavior: auto;
   }
 }
+
+/* Button press and hover – timings from transitions.dev */
+.t-press {
+  transition:
+    scale 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.t-press:hover {
+  transition-duration: 150ms, 120ms, 120ms;
+}
+
+.t-press:active {
+  scale: 0.97;
+  transition-duration: 80ms, 120ms, 120ms;
+}
+
+/* Modal open/close – timings from transitions.dev, applied to a native <dialog> */
+.t-modal {
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 150ms allow-discrete,
+    display 150ms allow-discrete;
+}
+
+.t-modal[open] {
+  opacity: 1;
+  scale: 1;
+  transition-duration: 250ms;
+}
+
+@starting-style {
+  .t-modal[open] {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-press,
+  .t-modal {
+    transition: none;
+  }
+
+  .t-press:active {
+    scale: none;
+  }
+}
+
+/* Teacher popup: the card expands into the popup, the photo glides to its place, the text fades in as it lands */
+html:has(.teacher-dialog[open]) {
+  overflow: hidden;
+}
+
+.teacher-dialog::backdrop {
+  background: rgb(36 0 5 / 0.75);
+}
+
+html {
+  --teacher-time: 0.6s;
+  --teacher-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(teacher-surface),
+::view-transition-group(teacher-photo),
+::view-transition-old(teacher-photo),
+::view-transition-new(teacher-photo) {
+  animation-duration: var(--teacher-time);
+  animation-timing-function: var(--teacher-ease);
+}
+
+/* The surface is one flat colour drawn by the browser, so its corners stay round at every size */
+::view-transition-group(teacher-surface) {
+  border-radius: 1rem;
+  background: #3f0008;
+}
+
+::view-transition-old(teacher-surface),
+::view-transition-new(teacher-surface) {
+  display: none;
+}
+
+::view-transition-group(teacher-photo) {
+  overflow: clip;
+  border-radius: 1rem;
+}
+
+::view-transition-old(teacher-photo),
+::view-transition-new(teacher-photo) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+/* Animate one picture only, the card's uncropped one, so two crops never show on top of each other */
+html[data-teacher='open']::view-transition-old(teacher-photo),
+html[data-teacher='close']::view-transition-new(teacher-photo) {
+  animation: none;
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+
+html[data-teacher='open']::view-transition-new(teacher-photo),
+html[data-teacher='close']::view-transition-old(teacher-photo) {
+  display: none;
+}
+
+::view-transition-new(teacher-text):only-child,
+::view-transition-new(teacher-close):only-child {
+  animation: teacher-fade 0.35s ease-out 0.25s both;
+}
+
+::view-transition-old(teacher-text):only-child,
+::view-transition-old(teacher-close):only-child {
+  animation: teacher-fade 0.15s ease-in reverse both;
+}
+
+@keyframes teacher-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Browsers without view transitions get a simple fade */
+.teacher-dialog[data-plain][open] {
+  animation: teacher-rise 0.25s ease-out;
+}
+
+@keyframes teacher-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teacher-dialog[data-plain][open] {
+    animation: none;
+  }
+}
+
+/* Home event card to Events page: the poster glides into place, the pages cross-fade around it */
+/* One page leaves before the next arrives, over plain cream, so their text never overlaps */
+html[data-page='event']::view-transition-group(root) {
+  background: #fff5e9;
+}
+
+html[data-page='event']::view-transition-old(root) {
+  animation: teacher-fade 0.2s ease-in reverse both;
+  mix-blend-mode: normal;
+}
+
+html[data-page='event']::view-transition-new(root) {
+  animation: teacher-fade 0.45s ease-out 0.2s both;
+  mix-blend-mode: normal;
+}
+
+html[data-page='event']::view-transition-group(event-poster) {
+  overflow: clip;
+  border-radius: 0.5rem;
+  animation-duration: 0.65s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Instrument cards on the home page: red and white in turn, like a checkerboard */
+.lesson-card {
+  --card-bg: #3f0008;
+  --card-text: #ffdfc0;
+  --card-icon: #ffdfc0;
+  --card-line: rgb(255 223 192 / 0.25);
+  background-color: var(--card-bg);
+  color: var(--card-text);
+}
+
+/* Which cards are white depends on how many sit in a row */
+@media (width < 40rem) {
+  li:nth-child(even) > .lesson-card {
+    --card-bg: #fff;
+    --card-text: #3f0008;
+    --card-icon: #7a1020;
+    --card-line: rgb(63 0 8 / 0.12);
+  }
+}
+
+@media (40rem <= width < 64rem) {
+  li:is(:nth-child(4n + 2), :nth-child(4n + 3)) > .lesson-card {
+    --card-bg: #fff;
+    --card-text: #3f0008;
+    --card-icon: #7a1020;
+    --card-line: rgb(63 0 8 / 0.12);
+  }
+}
+
+@media (width >= 64rem) {
+  li:is(:nth-child(8n + 2), :nth-child(8n + 4), :nth-child(8n + 5), :nth-child(8n + 7)) > .lesson-card {
+    --card-bg: #fff;
+    --card-text: #3f0008;
+    --card-icon: #7a1020;
+    --card-line: rgb(63 0 8 / 0.12);
+  }
+}
+
+/* Home hero: "side" puts the text beside the photo, "short" is for phones held sideways */
+@custom-variant side (@media (orientation: landscape) and (width >= 40rem));
+@custom-variant short (@media (height < 32rem));

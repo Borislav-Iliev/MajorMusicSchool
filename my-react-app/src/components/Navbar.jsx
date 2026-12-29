@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import MobileMenu from './MobileMenu'
 
 const navLink =
     'relative pb-[3px] text-[15px] text-[#ffdfc0] no-underline ' +
@@ -15,8 +15,6 @@ const navItems = [
 ]
 
 function Navbar({ transparent = false }) {
-    const [menuOpen, setMenuOpen] = useState(false)
-
     return (
         <>
             {/* ══ NAV ══ */}
@@ -31,31 +29,8 @@ function Navbar({ transparent = false }) {
                             <Link key={label} to={href} className={navLink}>{label}</Link>
                         ))}
                     </div>
-                    <button
-                        className="md:hidden flex flex-col justify-center gap-1.5 bg-transparent border-none cursor-pointer p-1"
-                        onClick={() => setMenuOpen(!menuOpen)}
-                        aria-label="Toggle menu"
-                    >
-                        <span className={`block w-6 h-[1.5px] bg-[#ffdfc0] transition-all duration-300 origin-center ${menuOpen ? 'rotate-45 translate-y-[6.5px]' : ''}`} />
-                        <span className={`block w-6 h-[1.5px] bg-[#ffdfc0] transition-all duration-300 ${menuOpen ? 'opacity-0' : ''}`} />
-                        <span className={`block w-6 h-[1.5px] bg-[#ffdfc0] transition-all duration-300 origin-center ${menuOpen ? '-rotate-45 translate-y-[-6.5px]' : ''}`} />
-                    </button>
+                    <MobileMenu items={navItems} />
                 </nav>
-            </div>
-
-            {/* Mobile menu */}
-            <div className={`fixed top-0 right-0 bottom-0 w-[70vw] max-w-xs bg-[#ffdfc0] z-20 flex flex-col items-end pt-20 px-10 pb-10 transition-transform duration-450 ease-in-out ${menuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
-                <button
-                    className="absolute top-5 right-6 bg-transparent border-none text-[2rem] leading-none text-[#3f0008] cursor-pointer"
-                    onClick={() => setMenuOpen(false)}
-                    aria-label="Close menu"
-                >&times;</button>
-                {navItems.map(({ label, href }) => (
-                    <Link key={label} to={href} onClick={() => setMenuOpen(false)}
-                        className="font-display text-2xl font-medium text-[#3f0008] no-underline py-2 text-right">
-                        {label}
-                    </Link>
-                ))}
             </div>
         </>
     )

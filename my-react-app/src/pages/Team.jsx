@@ -1,11 +1,10 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { FaInstagram, FaFacebookF, FaTiktok } from 'react-icons/fa'
 import Navbar from '../components/Navbar'
 import Seo from '../components/Seo'
 import Footer from '../components/Footer'
 
-const CLOUDINARY = 'https://res.cloudinary.com/s4o4wqaq/image/upload'
+const CLOUDINARY = 'https://res.cloudinary.com/s4o4wqaq/image/upload/f_auto,q_auto,w_900'
 const team1Img = `${CLOUDINARY}/v1788891551/IMG_8311.jpg`
 const team2Img = `${CLOUDINARY}/v1788891553/IMG_8319.jpg`
 const team3Img = `${CLOUDINARY}/v1788891553/IMG_8315.jpg`
@@ -115,7 +114,12 @@ function getPageItems(current, total) {
     return items
 }
 
-const navBtn = 'h-10 px-4 rounded-full border border-[#3f0008]/20 bg-white flex items-center gap-2 text-[13px] text-[#3f0008] hover:bg-[#3f0008] hover:text-[#ffdfc0] transition-all duration-200 disabled:opacity-25 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-[#3f0008]'
+const navBtn =
+    'flex h-11 cursor-pointer items-center gap-2 rounded-full border border-[#3f0008]/30 bg-transparent px-5 text-[15px] text-[#3f0008] transition-colors duration-200 ' +
+    'hover:bg-[#3f0008] hover:text-[#ffdfc0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3f0008] ' +
+    'disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-[#3f0008]'
+
+const memberId = (index) => `teacher-${index + 1}`
 
 function Team() {
     const [searchParams, setSearchParams] = useSearchParams()
@@ -125,6 +129,24 @@ function Team() {
     const firstIndex = (page - 1) * PAGE_SIZE
     const currentMembers = members.slice(firstIndex, firstIndex + PAGE_SIZE)
     const cardsSectionRef = useRef(null)
+    // A teacher picked from the line-up who is on another page: scroll once that page has rendered
+    const pendingId = useRef(null)
+
+    useEffect(() => {
+        if (!pendingId.current) return
+        document.getElementById(pendingId.current)?.scrollIntoView()
+        pendingId.current = null
+    }, [page])
+
+    const goToMember = (index) => {
+        const target = Math.floor(index / PAGE_SIZE) + 1
+        if (target === page) {
+            document.getElementById(memberId(index))?.scrollIntoView()
+            return
+        }
+        pendingId.current = memberId(index)
+        setSearchParams(target === 1 ? {} : { page: String(target) })
+    }
 
     const goToPage = (next) => {
         if (next < 1 || next > totalPages || next === page) return
@@ -138,92 +160,84 @@ function Team() {
     }
 
     return (
-        <div className="overflow-x-hidden">
+        <div className="overflow-x-hidden bg-[#fff5e9]">
             <Seo title="Екип" description="Запознайте се с преподавателите в Major Music School – опитни музиканти и педагози в Пловдив." />
 
             <Navbar />
 
-            {/* ══ PAGE HEADER ══ */}
-            <section className="bg-[#fff5e9] px-6 md:px-16 pt-16 pb-10">
-                <h1
-                    className="font-display font-bold text-[#3f0008] text-center"
-                    style={{ fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}
-                >
-                    Запознайте се с екипа
-                </h1>
-            </section>
+            {/* Header – everyone at once; pick a face to jump to that teacher */}
+            <header className="bg-[#3f0008] px-4 pt-9 pb-8 md:px-16 md:pt-14 md:pb-12">
+                <div className="mx-auto max-w-6xl">
+                    <h1 className="hero-rise m-0 text-center font-display text-[clamp(2rem,5vw,3.5rem)] font-medium leading-[1.12] text-[#ffdfc0]">
+                        Запознайте се с екипа
+                    </h1>
+                    <ul className="m-0 mt-8 flex list-none flex-wrap justify-center gap-x-2 gap-y-5 p-0 md:mt-12 lg:flex-nowrap lg:gap-3">
+                        {members.map(({ img, name }, i) => (
+                            <li key={name} className="hero-rise w-[calc(25%-6px)] lg:w-auto lg:flex-1" style={{ animationDelay: `${100 + i * 60}ms` }}>
+                                <button
+                                    type="button"
+                                    onClick={() => goToMember(i)}
+                                    aria-label={`Виж ${name}`}
+                                    className="group block w-full cursor-pointer border-none bg-transparent p-0 text-[#ffdfc0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffdfc0]"
+                                >
+                                    <span className="block aspect-2/3 overflow-hidden rounded-md">
+                                        <img
+                                            src={img.replace('w_900', 'w_400')}
+                                            alt=""
+                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-106 motion-reduce:transition-none"
+                                        />
+                                    </span>
+                                    <span className="mt-2 block font-display text-[13px] sm:text-[17px]">{name.split(' ')[0]}</span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </header>
 
-            {/* ══ TEAM CARDS ══ */}
-            <section ref={cardsSectionRef} className="bg-[#fff5e9] px-6 md:px-16 pb-20 md:pb-28">
-                <div key={page} className="max-w-5xl mx-auto flex flex-col gap-6 animate-page-enter">
-                    {currentMembers.map(({ img, name, role, about, info }) => (
-                        <div
+            <section ref={cardsSectionRef} className="px-4 py-10 md:px-16 md:py-20">
+                <div key={page} className="animate-page-enter mx-auto flex max-w-5xl flex-col gap-8 md:gap-12">
+                    {currentMembers.map(({ img, name, role, about, info }, i) => (
+                        <article
                             key={name}
-                            className="bg-white border border-[#3f0008]/8 flex flex-col md:flex-row overflow-hidden rounded-xl"
+                            id={memberId(firstIndex + i)}
+                            className="group flex scroll-mt-6 flex-col overflow-hidden rounded-2xl bg-white shadow-xl shadow-[#3f0008]/10 transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-[#3f0008]/25 motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:flex-row md:even:flex-row-reverse"
                         >
-                            {/* Left: portrait fills full card height */}
-                            <div
-                                className="shrink-0 md:w-55 overflow-hidden"
-                                style={{ backgroundColor: '#fde8e0', minHeight: '260px' }}
-                            >
+                            {/* Portrait runs the full height of the card */}
+                            <div className="relative aspect-4/5 shrink-0 overflow-hidden sm:aspect-square md:aspect-auto md:min-h-120 md:w-[42%]">
                                 <img
                                     src={img}
                                     alt={name}
-                                    className="w-full h-full object-cover object-top"
+                                    loading="lazy"
+                                    className="absolute inset-0 h-full w-full object-cover object-[50%_15%] transition-[scale] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-104 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                                 />
                             </div>
 
-                            {/* Right: info */}
-                            <div className="flex-1 p-6 md:p-8">
-                                {/* Name + role + socials */}
-                                <div className="flex items-start justify-between gap-4 mb-5">
-                                    <div>
-                                        <h2 className="font-display font-bold text-[#3f0008] text-[1.4rem] leading-tight mb-1">
-                                            {name}
-                                        </h2>
-                                        <p className="text-[#3f0008]/50 text-[13px]">{role}</p>
-                                    </div>
-                                    {/* Social icons */}
-                                    <div className="flex gap-2 shrink-0">
-                                        {[
-                                            { href: 'https://www.instagram.com/majormusicschool/', icon: <FaInstagram />, label: 'Instagram' },
-                                            { href: 'https://www.facebook.com/profile.php?id=61577444978726', icon: <FaFacebookF />, label: 'Facebook' },
-                                            { href: 'https://www.tiktok.com/@major.music.schoo', icon: <FaTiktok />, label: 'TikTok' },
-                                        ].map(({ href, icon, label }) => (
-                                            <a key={label} href={href} aria-label={label}
-                                                target="_blank" rel="noopener noreferrer"
-                                                className="w-8 h-8 rounded-full bg-[#3f0008] text-[#ffdfc0] flex items-center justify-center text-[13px] hover:bg-[#ffdfc0] hover:text-[#3f0008] transition-colors duration-200 no-underline">
-                                                {icon}
-                                            </a>
-                                        ))}
-                                    </div>
-                                </div>
+                            <div className="flex-1 px-5 py-7 sm:px-8 md:px-10 md:py-10">
+                                <h2 className="m-0 font-display text-[clamp(1.75rem,3.2vw,2.5rem)] font-medium leading-[1.15] text-[#3f0008]">
+                                    {name}
+                                </h2>
+                                <p className="mt-2 mb-0 text-[16px] text-[#7a1020]">{role}</p>
+                                <p className="mt-5 mb-7 text-[15px] font-light leading-[1.8] text-[#3f0008] md:text-[16px]">{about}</p>
 
-                                {/* Divider */}
-                                <div className="h-px bg-[#3f0008]/8 mb-5" />
-
-                                {/* About */}
-                                <p className="text-[10px] uppercase tracking-[3px] text-[#3f0008] mb-2 font-medium">За мен</p>
-                                <p className="text-[#3f0008]/65 text-[14px] leading-relaxed mb-6">{about}</p>
-
-                                {/* Personal info */}
-                                <p className="text-[10px] uppercase tracking-[3px] text-[#3f0008] mb-3 font-medium">Информация</p>
-                                <ul className="flex flex-col gap-1.5">
+                                <dl className="m-0 border-t border-[#3f0008]/15">
                                     {info.map(({ label, value }) => (
-                                        <li key={label} className="flex gap-2 text-[13px] text-[#3f0008]/70">
-                                            <span className="text-[#3f0008]/30">•</span>
-                                            <span><span className="font-medium text-[#3f0008]/90">{label}:</span> {value}</span>
-                                        </li>
+                                        <div key={label} className="grid gap-1 border-b border-[#3f0008]/15 py-3 last:border-b-0 last:pb-0 sm:grid-cols-[8.5rem_1fr] sm:gap-4 md:grid-cols-1 md:gap-1 lg:grid-cols-[8.5rem_1fr] lg:gap-4">
+                                            <dt className="text-[13px] leading-6 text-[#7a1020]">{label}</dt>
+                                            <dd className="m-0 text-[14px] leading-6 text-[#3f0008]">
+                                                {value.split(' · ').map((line) => <span key={line} className="block">{line}</span>)}
+                                            </dd>
+                                        </div>
                                     ))}
-                                </ul>
+                                </dl>
                             </div>
-                        </div>
+                        </article>
                     ))}
                 </div>
 
                 {/* ══ PAGINATION ══ */}
                 {totalPages > 1 && (
-                    <nav aria-label="Страници с преподаватели" className="max-w-5xl mx-auto mt-10 flex flex-col items-center gap-4">
+                    <nav aria-label="Страници с преподаватели" className="max-w-5xl mx-auto mt-12 flex flex-col items-center gap-4">
                         <div className="flex items-center justify-center gap-2 flex-wrap">
                             <button
                                 onClick={() => goToPage(page - 1)}
@@ -244,7 +258,7 @@ function Team() {
                                         onClick={() => goToPage(item)}
                                         aria-label={`Страница ${item}`}
                                         aria-current={page === item ? 'page' : undefined}
-                                        className={`w-10 h-10 rounded-full border text-[14px] transition-all duration-200 ${page === item ? 'bg-[#3f0008] text-[#ffdfc0] border-[#3f0008]' : 'bg-white text-[#3f0008] border-[#3f0008]/20 hover:bg-[#3f0008]/10'}`}
+                                        className={`size-11 cursor-pointer rounded-full border text-[15px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3f0008] ${page === item ? 'bg-[#3f0008] text-[#ffdfc0] border-[#3f0008]' : 'bg-transparent text-[#3f0008] border-[#3f0008]/30 hover:bg-[#3f0008]/10'}`}
                                     >
                                         {item}
                                     </button>
@@ -262,7 +276,7 @@ function Team() {
                             </button>
                         </div>
 
-                        <p className="text-[12px] text-[#3f0008]/50" aria-live="polite">
+                        <p className="text-[14px] text-[#3f0008]/70" aria-live="polite">
                             Показани {firstIndex + 1}–{firstIndex + currentMembers.length} от {members.length} преподаватели
                         </p>
                     </nav>
