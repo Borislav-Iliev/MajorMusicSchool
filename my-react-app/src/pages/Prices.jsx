@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
-import Seo from '../components/Seo'
+import Seo, { SITE_URL } from '../components/Seo'
 import Footer from '../components/Footer'
 import PriceCard from '../components/PriceCard'
 import prices from '../data/prices.json'
@@ -19,6 +19,19 @@ const button =
     'focus-visible:outline-2 focus-visible:outline-offset-4'
 const buttonDark = `${button} bg-[#3f0008] text-[#ffdfc0] hover:bg-[#5a0d18] focus-visible:outline-[#3f0008]`
 
+// The same price list in machine-readable form
+const offers = prices.map((p) => {
+    const amount = p.monthlyPrice ?? p.lessonPrice
+    const unit = p.monthlyPrice ? (p.priceUnit === '' ? '' : ' на месец') : ' на урок'
+    return {
+        '@type': 'Offer',
+        name: p.title,
+        category: p.category,
+        ...(amount && { price: amount, priceCurrency: 'EUR' }),
+        description: [amount ? `${amount} €${unit}` : p.priceNote, p.subtitle, amount && p.priceNote].filter(Boolean).join('. '),
+    }
+})
+
 function Prices() {
     const [activeCategory, setActiveCategory] = useState(categories[0].value)
     const activeIndex = categories.findIndex((c) => c.value === activeCategory)
@@ -26,6 +39,14 @@ function Prices() {
     return (
         <div className="overflow-x-hidden bg-[#fff5e9]">
             <Seo title="Цени" description="Цени на индивидуални и групови уроци по музика в Major Music School, Пловдив. Прозрачни цени и абонаменти." />
+
+            <script type="application/ld+json">{JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'MusicSchool',
+                '@id': `${SITE_URL}/#school`,
+                name: 'Major Music School',
+                hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Цени', itemListElement: offers },
+            })}</script>
 
             <Navbar />
 
@@ -76,11 +97,14 @@ function Prices() {
                     ))}
                 </div>
 
-                <div key={activeCategory} className="animate-page-enter mx-auto grid max-w-md grid-cols-1 gap-x-6 gap-y-8 lg:max-w-6xl lg:grid-cols-3">
-                    {prices.filter((p) => p.category === activeCategory).map((price) => (
-                        <PriceCard key={price.id} {...price} />
-                    ))}
-                </div>
+                {/* All three lists are in the page, so search and AI tools read every price; one shows at a time */}
+                {categories.map(({ value }) => (
+                    <div key={value} hidden={value !== activeCategory} className="animate-page-enter mx-auto grid max-w-md grid-cols-1 gap-x-6 gap-y-8 lg:max-w-6xl lg:grid-cols-3">
+                        {prices.filter((p) => p.category === value).map((price) => (
+                            <PriceCard key={price.id} {...price} />
+                        ))}
+                    </div>
+                ))}
             </section>
 
             {/* Good to know – the free first lesson leads */}

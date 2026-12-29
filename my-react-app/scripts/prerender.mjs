@@ -27,12 +27,34 @@ for (const url of urls) {
   const file = path === '/' ? 'dist/index.html' : `dist${path}.html`
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, html)
-  pages.push({ url, title: title[1], description: description[1] })
+  // structured data the page carries, reused for llms.txt so the facts have one source
+  const data = [...body.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)]
+    .flatMap((m) => { const json = JSON.parse(m[1]); return json['@graph'] ?? [json] })
+  pages.push({ url, title: title[1], description: description[1], data })
 }
+
+const data = pages.flatMap((p) => p.data)
+const teachers = data.filter((d) => d['@type'] === 'Person' && d.jobTitle)
+const offers = data.find((d) => d.hasOfferCatalog)?.hasOfferCatalog.itemListElement ?? []
+if (!teachers.length || !offers.length) throw new Error('Teachers or prices are missing from the built pages')
 
 writeFileSync('dist/llms.txt', `# Major Music School
 
 > Музикално училище в Пловдив с индивидуални и групови уроци по музика за деца и възрастни.
+
+## Контакти
+
+- Адрес: ул. Захари Стоянов №69, Пловдив, България
+- Телефони: 0893 641 786, 0893 632 193
+- Имейл: majormusicschool03@gmail.com
+
+## Преподаватели
+
+${teachers.map((t) => `### ${t.name} – ${t.jobTitle}\n\n${t.description}`).join('\n\n')}
+
+## Цени
+
+${offers.map((o) => `- ${o.name} (${o.category}): ${o.description}`).join('\n')}
 
 ## Страници
 

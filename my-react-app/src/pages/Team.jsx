@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Navbar from '../components/Navbar'
-import Seo from '../components/Seo'
+import Seo, { SITE_URL } from '../components/Seo'
 import Footer from '../components/Footer'
 
 const CLOUDINARY = 'https://res.cloudinary.com/s4o4wqaq/image/upload/f_auto,q_auto,w_900'
@@ -127,7 +127,7 @@ function Team() {
     const requested = parseInt(searchParams.get('page'), 10)
     const page = Number.isFinite(requested) ? Math.min(Math.max(requested, 1), totalPages) : 1
     const firstIndex = (page - 1) * PAGE_SIZE
-    const currentMembers = members.slice(firstIndex, firstIndex + PAGE_SIZE)
+    const shownCount = Math.min(PAGE_SIZE, members.length - firstIndex)
     const cardsSectionRef = useRef(null)
     // A teacher picked from the line-up who is on another page: scroll once that page has rendered
     const pendingId = useRef(null)
@@ -163,6 +163,19 @@ function Team() {
         <div className="overflow-x-hidden bg-[#fff5e9]">
             <Seo title="Екип" description="Запознайте се с преподавателите в Major Music School – опитни музиканти и педагози в Пловдив." />
 
+            <script type="application/ld+json">{JSON.stringify({
+                '@context': 'https://schema.org',
+                '@graph': members.map(({ name, role, about, img, info }) => ({
+                    '@type': 'Person',
+                    name,
+                    jobTitle: role,
+                    description: about,
+                    image: img,
+                    knowsAbout: info[0].value,
+                    worksFor: { '@type': 'MusicSchool', '@id': `${SITE_URL}/#school`, name: 'Major Music School' },
+                })),
+            })}</script>
+
             <Navbar />
 
             {/* Header – everyone at once; pick a face to jump to that teacher */}
@@ -197,10 +210,11 @@ function Team() {
 
             <section ref={cardsSectionRef} className="px-4 py-10 md:px-16 md:py-20">
                 <div key={page} className="animate-page-enter mx-auto flex max-w-5xl flex-col gap-8 md:gap-12">
-                    {currentMembers.map(({ img, name, role, about, info }, i) => (
+                    {members.map(({ img, name, role, about, info }, i) => (
                         <article
                             key={name}
-                            id={memberId(firstIndex + i)}
+                            id={memberId(i)}
+                            hidden={i < firstIndex || i >= firstIndex + PAGE_SIZE}
                             className="group flex scroll-mt-6 flex-col overflow-hidden rounded-2xl bg-white shadow-xl shadow-[#3f0008]/10 transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-[#3f0008]/25 motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:flex-row md:even:flex-row-reverse"
                         >
                             {/* Portrait runs the full height of the card */}
@@ -277,7 +291,7 @@ function Team() {
                         </div>
 
                         <p className="text-[14px] text-[#3f0008]/70" aria-live="polite">
-                            Показани {firstIndex + 1}–{firstIndex + currentMembers.length} от {members.length} преподаватели
+                            Показани {firstIndex + 1}–{firstIndex + shownCount} от {members.length} преподаватели
                         </p>
                     </nav>
                 )}
